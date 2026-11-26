@@ -2,9 +2,14 @@
 
 **Study**: Firstweeks 30-Mother Postpartum App Usability & Experience Pilot (FIR-174)
 **Owner**: UX Designer (study coordinator) · **IRB of record**: WCG — determination pending ([FIR-69](/FIR/issues/FIR-69))
-**Version**: 1.1 (2026-11-26 — recovered + reconciled; see provenance note)
+**Version**: 1.2 (2026-11-26 — recovered + reconciled; see provenance note)
 
-> **Provenance note (2026-11-26, updated in FIR-266):** The `ux-research/` corpus was lost from the project repo in a workspace reset before any git commit. During recovery in [FIR-266](/FIR/issues/FIR-266) the **verbatim October 2026 originals were found intact in the surviving UX-designer agent-workspace copy** and restored; the filing documents (`irb-protocol.md`, `submission-checklist.md`, `consent-forms/`) were then **rebuilt to the current FIR-174 study design** (30-mother pilot, waitlist channel, async safety SLAs) because the October originals describe the superseded Phase 1-2 concept-validation design. Grounding for rebuilt content: the FIR-174 Execution Plan v3 (Sections 2-5), the surviving corpus (`docs/consent-form-template.md`, `docs/phase-1-recruitment-kit.md`, `docs/user-testing-plan.md`, `research/*`), and the restored `ux-testing/` v1.5/v2.1 set (commit fbf8a80), which encodes the decided safety protocols and participant-facing copy. The full October originals are preserved verbatim in [`archive/original-corpus-oct2026/`](./archive/README.md). **If a conflict with a lost original is ever found, the original governs** — except that the filing set must describe the study actually being run (current protocol governs filing). **Consent copy is frozen pending IRB** — surviving canonical forms were not edited; reconstructed drafts are marked as such and require IRB review before field use.
+> **Provenance note (2026-11-26, final):** The `ux-research/` corpus was lost from the project repo in a workspace reset before any git commit. Recovery in [FIR-266](/FIR/issues/FIR-266) proceeded on two complementary tracks, merged here:
+>
+> 1. **Recovered originals (October 2026)** — the verbatim October corpus survived in the UX-designer agent workspace. The still-accurate June Phase 1 discovery guide (`interview-guide-moms.md`) is retained at top level; **all other October originals are preserved verbatim in [`archive/original-corpus-oct2026/`](./archive/README.md)** (they describe the superseded Phase 1-2 concept-validation design).
+> 2. **Rebuilt filing set + instruments (current study)** — the filing documents (`irb-protocol.md`, `submission-checklist.md`, `consent-forms/`) and the study instruments (`crisis-resource-sheet.md`, `screening-script.md`, `safety-protocol-card.md`, `recruitment-materials.md`, `interview-guide-clinicians.md`, `interview-guide-mothers.md`, `card-sort-setup.md`, `interview-synthesis-framework.md`, `phase1-execution-summary.md`) were assembled 2026-11-26 to the current FIR-174 design (30-mother pilot, waitlist channel, async safety SLAs), grounded in the FIR-174 Execution Plan v3, the surviving corpus (`docs/consent-form-template.md`, `docs/phase-1-recruitment-kit.md`, `docs/user-testing-plan.md`, `research/*`), and the restored `ux-testing/` v1.5/v2.1 set (commit fbf8a80). Each rebuilt file carries its own provenance note; reconstructed drafts are marked as such and require IRB review before field use.
+>
+> **Consent copy is frozen pending IRB** — surviving canonical forms were not edited; rebuilt consent files 1-2 are references to the canonical sources, not rewrites. Where a recovered original conflicts with the current filing set, the current filing set governs for filing purposes (it describes the study actually being run); the originals govern as the historical record.
 
 ---
 
@@ -17,22 +22,22 @@ The **filing set and research-operations package** for the FIR-174 user-testing 
 
 ## Package index
 
-| # | File | Role |
-|---|------|------|
-| 1 | [irb-protocol.md](./irb-protocol.md) | Study protocol — the core filing document (rebuilt to current study design) |
-| 2 | [consent-forms/](./consent-forms/) | Consent set (5 forms): 2 canonical references + 3 reconstructed drafts |
-| 3 | [submission-checklist.md](./submission-checklist.md) | IRB submission checklist — filing-set assembly + waitlist-channel amendment (rebuilt) |
-| 4 | [crisis-resource-sheet.md](./crisis-resource-sheet.md) | Participant-facing crisis/support resource sheet (given to every participant) — recovered original |
-| 5 | [screening-script.md](./screening-script.md) | **Live** (human-administered) screening script — PHQ-2/GAD-2 verbal administration + item-9 protocol — recovered original (June practice-channel 15-min script; the Channel-B 5-min confirmation call uses the eligibility + safety subset, async questions come from `ux-testing/waitlist-screening-screener.md`) |
-| 6 | [safety-protocol-card.md](./safety-protocol-card.md) | Printable internal moderator safety card (immediate safety protocol, 988/PSI routing, PI ≤1 h, IRB report ≤24 h) — recovered original; session-day tiers per `ux-testing/session-operations-guide.md` §4-5 |
-| 7 | [recruitment-materials.md](./recruitment-materials.md) | Practice-channel recruitment package (flyers, outreach, tracking sheets) — recovered original; waitlist-channel copy is canonical in `ux-testing/waitlist-recruitment-materials.md` |
-| 8 | [interview-guide-moms.md](./interview-guide-moms.md) | 60-min semi-structured session guide — mothers (recovered Phase 1 instrument; the moderated session flow is governed by `ux-testing/session-operations-guide.md` §3 and protocol §5) |
-| 9 | [interview-guide-clinicians.md](./interview-guide-clinicians.md) | 45-min clinician guide (recovered Phase 1 instrument; dashboard-walkthrough task scenarios in `docs/user-testing-plan.md`, Appendix C) |
-| 10 | [card-sort-setup.md](./card-sort-setup.md) | Card sort for daily check-in question relevance (feeds dynamic-questions tuning) — recovered original |
-| 11 | [interview-synthesis-framework.md](./interview-synthesis-framework.md) | Note templates, codebook, affinity process for the pilot — recovered original |
-| 12 | [phase1-execution-summary.md](./phase1-execution-summary.md) | Phase 1 (June 2026, 8 mothers) record — recovered original (framing predates execution; findings are folded into `research/anxiety-sensitivity-validation-protocol.md` and the escalation tone variants) |
-
-Plus [`archive/original-corpus-oct2026/`](./archive/README.md): the verbatim October originals superseded by the rebuilt filing documents (old protocol, 6-form consent set, old checklists, and research-ops planning artifacts: personas, research plan, competitive audit, diary study, escalation preference test, card-sort questions, CEO update template).
+| # | File | Role | Origin |
+|---|------|------|--------|
+| 1 | [irb-protocol.md](./irb-protocol.md) | Study protocol — the core filing document (30-mother pilot, clinician walkthroughs, Maze blocks, longitudinal layer) | Rebuilt 2026-11-26 |
+| 2 | [consent-forms/](./consent-forms/) | Consent set (5 instruments): 2 canonical references + 3 reconstructed drafts | Rebuilt 2026-11-26 |
+| 3 | [submission-checklist.md](./submission-checklist.md) | IRB submission checklist — filing-set assembly (upload order) + waitlist-channel amendment | Rebuilt 2026-11-26 |
+| 4 | [crisis-resource-sheet.md](./crisis-resource-sheet.md) | Participant-facing crisis/support resource sheet (given to every participant; matches the screener §4.1 crisis block verbatim) | Rebuilt 2026-11-26 |
+| 5 | [screening-script.md](./screening-script.md) | **Live** (human-administered) screening & confirmation-call script — verbal PHQ-2/GAD-2, item-9 protocol, 5-min confirmation call (both channels) | Rebuilt 2026-11-26 |
+| 6 | [safety-protocol-card.md](./safety-protocol-card.md) | Printable moderator safety card — immediate safety protocol, resources, session checklist (consistent with `ux-testing/session-operations-guide.md` v2.1 §4-5) | Rebuilt 2026-11-26 |
+| 7 | [recruitment-materials.md](./recruitment-materials.md) | Practice-channel (Channel A) recruitment package + cross-channel index; waitlist-channel copy is canonical in `ux-testing/waitlist-recruitment-materials.md` | Rebuilt 2026-11-26 |
+| 8 | [interview-guide-mothers.md](./interview-guide-mothers.md) | 60-min moderated usability session guide — mothers (flows 1-3 moderated, STAI-6 escalation probes, verbal re-consent) | Rebuilt 2026-11-26 |
+| 9 | [interview-guide-clinicians.md](./interview-guide-clinicians.md) | 45-min clinician dashboard walkthrough guide (task-based, synthetic cases; questions from `docs/user-testing-plan.md` Appendix C) | Rebuilt 2026-11-26 |
+| 10 | [interview-guide-moms.md](./interview-guide-moms.md) | 60-min semi-structured guide — mothers (recovered Phase 1 discovery instrument, June 2026; historical) | Recovered original |
+| 11 | [card-sort-setup.md](./card-sort-setup.md) | Card sort for daily check-in question relevance (feeds dynamic-questions tuning; runs as Maze block) | Rebuilt 2026-11-26 |
+| 12 | [interview-synthesis-framework.md](./interview-synthesis-framework.md) | Pilot synthesis apparatus — note templates, codebook, affinity process, two-wave cadence, safety-event lens | Rebuilt 2026-11-26 |
+| 13 | [phase1-execution-summary.md](./phase1-execution-summary.md) | Phase 1 (June 2026, 8 mothers) record — facts-only reconstruction from surviving docs; no participant data claimed recovered | Rebuilt 2026-11-26 |
+| — | [archive/original-corpus-oct2026/](./archive/README.md) | Verbatim October 2026 originals — superseded filing docs, all superseded instruments, and Phase 1-2 research-ops planning artifacts | Recovered |
 
 ## Reconciliation with the CMO's WCG filing
 
@@ -53,5 +58,5 @@ Plus [`archive/original-corpus-oct2026/`](./archive/README.md): the verbatim Oct
 ---
 
 **Document Owner**: UX Designer
-**Last Updated**: 2026-11-26 (v1.1 — originals recovered + filing set reconciled in FIR-266)
+**Last Updated**: 2026-11-26 (v1.2 — final merged state: recovered originals archived, filing set + instruments rebuilt to current study design, FIR-266)
 **Related**: [FIR-174](/FIR/issues/FIR-174) (Execution Plan v3.3), [FIR-69](/FIR/issues/FIR-69), `ux-testing/` (waitlist channel), `research/` (July discovery corpus), [FIR-266](/FIR/issues/FIR-266) (recovery record)
