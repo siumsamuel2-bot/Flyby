@@ -4,10 +4,12 @@
 **Instrument**: Eligibility + safety + logistics screener for waitlist-sourced participants
 **Companion doc**: `ux-testing/waitlist-recruitment-materials.md` (§2.0 info sheet precedes this instrument; §3 addendum attaches to consent; §4 of this doc is the async safety protocol that doc references)
 **Status**: READY — build only after the activation gate in the recruitment materials is met
-**Version**: 1.5 (2026-11-26)
+**Version**: 1.6 (2026-11-30)
 **Inherited from**: Phase 1 survey (`docs/phase-1-recruitment-kit.md` / practice-channel screener) — adapted for waitlist source, 30-mother pilot quotas, and self-serve safety handling
 
 > **Provenance note (2026-11-26):** v1.0–v1.4 lived in a prior workspace (`ux-testing/`) lost in a workspace reset. This v1.5 is restored from the v1.1 snapshot attached to [FIR-174](/FIR/issues/FIR-174) plus the documented v1.3–v1.5 fold-ins (plan v3.2 §8; FIR-174 recovery comment 2026-11-13): **Q2b** baby-DOB cross-check, **Q22b** explicit re-contact consent, first-party hosting recorded as the platform decision, and the CEO-confirmed **$75** incentive. Question wording otherwise unchanged from the approved v1.1 text.
+>
+> **v1.6 change (2026-11-30):** §4.2, §4.3, and §8 amended to the CEO-approved **option (b)** safety-notification mechanism (monitored admin `safetyFlag` queue, no automated notification job) per [FIR-270](/FIR/issues/FIR-270) sign-off. **Form logic (questions, branching, scoring, close screens) is unchanged from v1.5** — the FIR-267 endpoint alignment to v1.5 remains valid.
 
 ---
 
@@ -119,11 +121,13 @@ The block also appears in every close screen (eligible, ineligible, quota-full) 
 
 | Step | Owner | SLA |
 |------|-------|-----|
-| Safety flag written to research store | system | on submit |
-| PI notified (email + dashboard badge) | system | within 1 hour |
+| Safety flag written to research store + surfaced in admin `safetyFlag` queue | system | on submit |
+| PI (or named designee) reviews the admin `safetyFlag` queue | PI (accountable) / designee | every ≤2 hours during 08:00–22:00 local; first review by 08:00 for overnight submissions |
 | Human reads full screener responses | researcher | within 24 hours |
 | Human-sent safety follow-up email (recruitment materials §2.5) | researcher (never automated/CRM) | within 24 hours of read |
 | PI review of safety-flagged row | PI | within 24 hours |
+
+**Mechanism note (v1.6 — CEO-approved option (b), [FIR-270](/FIR/issues/FIR-270), 2026-11-30):** the pilot runs **no automated notification job**. The monitored admin `safetyFlag` queue **is** the notification loop; the PI is the named accountable human. If any safety flag is not actioned within its SLA, the study team **immediately reverts to option (a)** — automated notifications (elevated email within 1 hour; critical SMS+email within 15 minutes) — pre-authorized by the CEO. The IRB amendment copy must state this mechanism and the revert condition verbatim.
 
 Participant **remains eligible** — elevated scores never exclude. The follow-up email's first line is the waitlist-specific framing: *"Thank you for being honest in our screener — that took courage…"* plus an acknowledgment that a research email may have arrived on a hard week, and that the sender is a researcher, not a clinician.
 
@@ -133,10 +137,13 @@ Participant **remains eligible** — elevated scores never exclude. The follow-u
 
 | Step | Owner | SLA |
 |------|-------|-----|
-| Critical flag + immediate PI notification (SMS + email) | system | within 15 minutes |
-| Researcher phone call attempt | researcher | within 1 hour (during 8am-9pm local; outside window, first attempt at 8am) |
+| Critical flag written to research store + surfaced in admin `safetyFlag` queue | system | on submit |
+| PI (or named designee) reviews the admin `safetyFlag` queue; critical rows actioned immediately on sight | PI (accountable) / designee | queue reviewed every ≤2 hours (08:00–22:00 local); overnight submissions actioned by 08:00 — **every critical row gets a same-day call** |
+| Researcher phone call attempt | researcher | first attempt within 1 hour of critical-row review (during 8am-9pm local; outside window, first attempt at 8am) |
 | If no answer | researcher | voicemail with resources only — no study content, no pressure; email (recruitment materials §2.5) after first successful two-way contact |
 | If imminent risk disclosed on call | researcher | immediate safety protocol (911 assessment, clinical backup within 15 min, PI within 1 hour, IRB report within 24 hours) |
+
+Same monitoring mechanism as §4.2 (option (b), no automated notifications; revert condition applies). The safety bridge until the human call is the **care-first close screen** (§7): 988 · Text HOME to 741741 · PSI 1-800-944-4773 · 911 are in the participant's hands the moment they submit.
 
 The participant's study status is **paused, not rejected**: no scheduling link is sent until a human has made contact and documented the call. If the participant withdraws at any point in this path, they receive resources and thanks; nothing else is asked of them.
 
@@ -195,7 +202,9 @@ PHQ2>=3 OR GAD2>=3                  → show Q11a + Q11b + crisis block; safetyF
 Q11b>0                              → safetyFlag=critical; route to care-first close; scheduling suppressed
 Eligible + Q11b=0                   → assign FW-WL-###; queue consent email (with addendum) + scheduling link
 Eligible + elevated                 → assign FW-WL-###; queue consent email; suppress auto-scheduling until human read (§4.2)
-PI notification job                 → elevated: email within 1h · critical: SMS+email within 15min (cron 5min)
+Safety monitoring (option b)        → admin safetyFlag queue is the loop; PI/designee review every ≤2h (08:00-22:00)
+                                       elevated: human review ≤24h · critical: same-day call (first attempt ≤1h of review)
+                                       SLA miss → immediate revert to automated notifications (elevated 1h / critical 15min)
 ```
 
 **Validation**: Q2 numeric with "not sure" → manual-review queue (not auto-reject). Email dedupe against existing submissions (re-invitation resubmits allowed; latest wins). Every submitter gets crisis resources in close screen and confirmation email.
