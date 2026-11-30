@@ -241,3 +241,123 @@ model PushSubscription {
   @@unique([userId, endpoint])
   @@index([userId])
 }
+
+// Anonymous lead-magnet quiz. No account, no PHI in analytics.
+model QuizSubmission {
+  id          String   @id @default(cuid())
+  token       String   @unique
+  archetype   String
+  // Raw q10 answer is intentionally never stored; only the boolean safety flag.
+  answers     Json
+  safetyFlag  Boolean  @default(false)
+  resultJson  Json
+  email       String?
+  source      String?
+  shareId     String?
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime?
+
+  @@index([createdAt])
+  @@index([archetype])
+  @@index([shareId])
+}
+
+model QuizShareCard {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  shareId   String   @unique
+  imageUrl  String?
+  createdAt DateTime @default(now())
+
+  @@index([shareId])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  consent   Boolean  @default(false)
+  source    String?
+  archetype String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Waitlist screening screener submissions (first-party store, consent-gated).
+// See ux-testing/waitlist-screening-screener.md for the Q0.1-Q22b v1.5 instrument.
+model WaitlistScreenerSubmission {
+  id               String   @id @default(cuid())
+  // Public-facing FW-WL-### identifier (e.g. FW-WL-001)
+  fwId             String   @unique
+  consented        Boolean  @default(false)
+  consentVersion   String?
+  consentedAt      DateTime?
+
+  // Raw screener answers (Q0.1-Q22b), stored after consent is recorded
+  answers          Json     @default("{}")
+
+  // Derived eligibility and routing
+  eligible         Boolean  @default(false)
+  disqualified     Boolean  @default(false)
+  disqualifyReason String?
+  holdQueue        Boolean  @default(false)
+  manualReview     Boolean  @default(false)
+
+  // Safety path (Q11b crisis / self-harm, PHQ-2/GAD-2)
+  safetyFlag          Boolean  @default(false)
+  safetyPanelShown    Boolean  @default(false)
+  supportResourcesShown Boolean @default(false)
+  phq2                Int?
+  gad2                Int?
+  q11b                Int?
+  q2bMismatch         Boolean  @default(false)
+  q22b                Boolean?
+
+  // Human review + same-day-call escalation tracking
+  humanReviewFlag Boolean  @default(false)
+  reviewDueAt     DateTime?
+  sameDayCall     Boolean  @default(false)
+  piNotified      Boolean  @default(false)
+
+  source          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([eligible])
+  @@index([safetyFlag])
+  @@index([fwId])
+}
+
+// Safety event log for Q11b > 0 disclosures (v1.5 §4.3/4.4).
+// Retained for PI review and IRB reporting. Never joined to marketing/waitlist tables.
+model SafetyEventLog {
+  id        String   @id @default(cuid())
+  fwId      String   @unique
+  phq2      Int?
+  gad2      Int?
+  q11b      Int?
+  q11a      String?
+  freeText  String?
+  safetyFlag Boolean @default(false)
+  sameDayCall Boolean @default(false)
+  piNotified Boolean @default(false)
+  slasMet   Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([fwId])
+  @@index([createdAt])
+}
+
+// First-party, content-free funnel events for the public acquisition surface.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  source    String?
+  archetype String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([createdAt])
+}
