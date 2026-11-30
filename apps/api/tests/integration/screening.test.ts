@@ -139,6 +139,22 @@ describe('Screening Submissions Integration', () => {
       expect(body.data.disqualifyReason).toContain('12 week');
     });
 
+    it('routes Q2 "not sure" to manual review, never auto-rejects', async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/public/screening/submissions',
+        payload: {
+          ...BASE_SUBMISSION,
+          answers: { ...BASE_SUBMISSION.answers, q2: 'not_sure' },
+        },
+      });
+      expect(response.statusCode).toBe(201);
+      const body = response.json();
+      expect(body.data.manualReview).toBe(true);
+      expect(body.data.disqualified).toBe(false);
+      expect(body.data.eligible).toBe(false);
+    });
+
     it('disqualifies age outside 18-45 (Q5)', async () => {
       const response = await app.inject({
         method: 'POST',
@@ -190,6 +206,30 @@ describe('Screening Submissions Integration', () => {
       expect(body.data.gad2).toBe(4);
       expect(body.data.safetyPanel).toBeDefined();
       expect(body.data.safetyPanel.resources.crisisTextLine.phone).toBe('741741');
+    });
+
+    it('rejects Q8-Q11 out-of-range values as INVALID_ANSWERS', async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/public/screening/submissions',
+        payload: { ...BASE_SUBMISSION, answers: { ...BASE_SUBMISSION.answers, q8: -5 } },
+      });
+      expect(response.statusCode).toBe(400);
+      const body = response.json();
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('INVALID_ANSWERS');
+    });
+
+    it('rejects Q9 out-of-range (4 > 3) as INVALID_ANSWERS', async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/public/screening/submissions',
+        payload: { ...BASE_SUBMISSION, answers: { ...BASE_SUBMISSION.answers, q9: 4 } },
+      });
+      expect(response.statusCode).toBe(400);
+      const body = response.json();
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('INVALID_ANSWERS');
     });
 
     it('Q11b > 0 → critical, care-first close, same-day call, PI notified', async () => {

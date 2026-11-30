@@ -112,6 +112,7 @@ interface ScreenerResult {
   reviewDueAt?: Date;
   sameDayCall: boolean;
   piNotified: boolean;
+  invalidAnswers: boolean;
   phq2?: number;
   gad2?: number;
   q11b?: number;
@@ -122,7 +123,9 @@ interface ScreenerResult {
 function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
   const q01 = answers.q01;
   const q1 = answers.q1;
-  const q2 = asNumber(answers.q2);
+  const q2Raw = answers.q2;
+  const q2IsNotSure = q2Raw === 'not_sure';
+  const q2 = asNumber(q2Raw);
   const q2b = answers.q2b;
   const q5 = asNumber(answers.q5);
   const q6 = answers.q6;
@@ -146,6 +149,7 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
   let phq2: number | undefined;
   let gad2: number | undefined;
   let q2bMismatch: boolean | undefined;
+  let invalidAnswers = false;
 
   // Q0.1: consent-to-contact (required checkbox)
   if (q01 !== true) {
@@ -161,6 +165,7 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
       reviewDueAt: undefined,
       sameDayCall: false,
       piNotified: false,
+      invalidAnswers: false,
     };
   }
 
@@ -175,8 +180,10 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
     manualReview = true;
   }
 
-  // Q2: weeks postpartum (0-52)
-  if (q2 === null || q2 < 0 || q2 > 52) {
+  // Q2: weeks postpartum (0-52). "not sure" → manual review, never auto-reject (§8).
+  if (q2IsNotSure) {
+    manualReview = true;
+  } else if (q2 === null || q2 < 0 || q2 > 52) {
     disqualified = true;
     disqualifyReason = 'Invalid or out-of-range answer for Q2.';
   } else if (q2 > 12) {
@@ -208,9 +215,23 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
     disqualifyReason = HARD_DISQUALIFIERS.no_remote_format;
   }
 
+  // Q8-Q11 range validation (0-3 per item per instrument option sets).
+  // Out-of-range values are rejected as INVALID_ANSWERS — never silently suppressed.
+  for (const [key, value] of [
+    ['q8', q8],
+    ['q9', q9],
+    ['q10', q10],
+    ['q11', q11],
+  ] as [string, number | null][]) {
+    if (value !== null && (value < 0 || value > 3)) {
+      invalidAnswers = true;
+      break;
+    }
+  }
+
   // Q8-Q11: PHQ-2 / GAD-2 server-side scoring
-  if (q8 !== null && q9 !== null) phq2 = q8 + q9;
-  if (q10 !== null && q11 !== null) gad2 = q10 + q11;
+  if (!invalidAnswers && q8 !== null && q9 !== null) phq2 = q8 + q9;
+  if (!invalidAnswers && q10 !== null && q11 !== null) gad2 = q10 + q11;
 
   const elevated = (phq2 ?? 0) >= 3 || (gad2 ?? 0) >= 3;
   if (elevated) {
@@ -238,7 +259,7 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
   }
 
   return {
-    eligible: !disqualified && !holdQueue && !manualReview,
+    eligible: !disqualified && !holdQueue && !manualReview && !invalidAnswers,
     disqualified,
     disqualifyReason,
     holdQueue,
@@ -249,6 +270,7 @@ function evaluateScreener(answers: Record<string, unknown>): ScreenerResult {
     reviewDueAt,
     sameDayCall,
     piNotified,
+    invalidAnswers,
     phq2,
     gad2,
     q11b: q11b ?? undefined,
@@ -462,6 +484,16 @@ export async function publicRoutes(app: FastifyInstance) {
       const source = normalizeSource(body.source);
 
       const evaluated = evaluateScreener(answers);
+
+      // Q8-Q11 out-of-range values are rejected server-side as INVALID_ANSWERS.
+      if (evaluated.invalidAnswers) {
+        return fail(
+          reply,
+          400,
+          'INVALID_ANSWERS',
+          'One or more answers were out of range (0-3). Please review and try again.'
+        );
+      }
 
       // Q0.1 consent-to-contact is evaluated inside evaluateScreener; the boolean
       // consent gate is kept as the existing consent gate.
